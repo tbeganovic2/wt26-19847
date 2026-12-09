@@ -10,9 +10,9 @@ function jednom(callback) {
   let pozvana = false;
   let rezultat;
 
-  return function (...argumenti) {
+  return function (argument) {
     if (!pozvana) {
-      rezultat = callback(...argumenti);
+      rezultat = callback(argument);
       pozvana = true;
     }
     return rezultat;

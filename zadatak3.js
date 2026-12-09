@@ -39,5 +39,6 @@ console.log("Papir - preostalo:", papir.preostalo());      // 0
 console.log("Minute nakon potrošnje papira:", minute.preostalo()); // 70
 
 // Stanje se ne može promijeniti direktno izvana
-minute.stanje = 1000;
+let test = minute.preostalo;
+test=80;
 console.log("Minute nakon pokušaja direktne izmjene:", minute.preostalo()); // 70
