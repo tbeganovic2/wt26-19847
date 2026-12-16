@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Kartice</title>
+  <style>
+    body {
+      font-family: Georgia, serif;
+    }
+
+    #okvir {
+      width: 620px;
+      border: 1px solid #000;
+    }
+
+    #meni {
+      padding: 6px 8px;
+      border-bottom: 1px solid #000;
+    }
+
+    #meni a {
+      margin-right: 10px;
+      color: #00e;
+    }
+
+    #meni a.aktivan {
+      font-weight: bold;
+    }
+
+    #sadrzaj {
+      padding: 6px 8px;
+      text-align: justify;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+  <div id="okvir">
+    <div id="meni">
+      <a href="stranica1.html">Stranica 1</a>
+      <a href="stranica2.html">Stranica 2</a>
+      <a href="stranica3.html">Stranica 3</a>
+    </div>
+    <div id="sadrzaj"></div>
+  </div>
+
+  <script>
+    let linkovi = document.querySelectorAll('#meni a');
+
+    function ucitajStranicu(link) {
+      let ajax = new XMLHttpRequest();
+
+      ajax.onreadystatechange = function () {
+        if (ajax.readyState == 4 && ajax.status == 200)
+          document.getElementById('sadrzaj').innerHTML = ajax.responseText;
+        else if (ajax.readyState == 4 && ajax.status == 404)
+          document.getElementById('sadrzaj').innerHTML = 'Greška: nepoznat URL';
+        else if (ajax.readyState == 4)
+          document.getElementById('sadrzaj').innerHTML = 'Greška pri učitavanju (status ' + ajax.status + ')';
+      };
+
+      ajax.open('GET', link.getAttribute('href'), true);
+      ajax.send();
+
+      // Označava koja kartica je trenutno otvorena
+      for (let l of linkovi) {
+        l.classList.remove('aktivan');
+      }
+      link.classList.add('aktivan');
+    }
+
+    for (let link of linkovi) {
+      link.addEventListener('click', function (event) {
+        // Sprječava da browser ode na stranicu (nema reload-a)
+        event.preventDefault();
+        ucitajStranicu(link);
+      });
+    }
+
+    // Na početku se prikazuje sadržaj prve kartice
+    ucitajStranicu(linkovi[0]);
+  </script>
+</body>
+</html>

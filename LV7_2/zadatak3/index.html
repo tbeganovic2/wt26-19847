@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Pretraga kataloga</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #888;
+      padding: 4px 10px;
+      text-align: left;
+    }
+
+    .poruka {
+      color: #555;
+    }
+
+    .greska {
+      color: #c00;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pretraga kataloga</h1>
+
+  <form id="pretraga">
+    <label>Naziv: <input type="text" id="naziv"></label>
+    <label>Kategorija:
+      <select id="kategorija">
+        <option value="Sve">Sve</option>
+        <option value="Knjige">Knjige</option>
+        <option value="Elektronika">Elektronika</option>
+        <option value="Sport">Sport</option>
+      </select>
+    </label>
+    <button type="submit">Pretraži</button>
+  </form>
+
+  <div id="rezultati"></div>
+
+  <script>
+    let rezultatiDiv = document.getElementById('rezultati');
+
+    function prikaziPoruku(tekst, klasa) {
+      rezultatiDiv.innerHTML = '';
+      let p = document.createElement('p');
+      p.className = klasa;
+      p.textContent = tekst;
+      rezultatiDiv.appendChild(p);
+    }
+
+    function prikaziTabelu(zapisi) {
+      rezultatiDiv.innerHTML = '';
+
+      let tabela = document.createElement('table');
+      let zaglavlje = document.createElement('tr');
+      for (let naslov of ['Naziv', 'Kategorija']) {
+        let th = document.createElement('th');
+        th.textContent = naslov;
+        zaglavlje.appendChild(th);
+      }
+      tabela.appendChild(zaglavlje);
+
+      for (let zapis of zapisi) {
+        let red = document.createElement('tr');
+        let tdNaziv = document.createElement('td');
+        tdNaziv.textContent = zapis.naziv;
+        let tdKategorija = document.createElement('td');
+        tdKategorija.textContent = zapis.kategorija;
+        red.appendChild(tdNaziv);
+        red.appendChild(tdKategorija);
+        tabela.appendChild(red);
+      }
+
+      rezultatiDiv.appendChild(tabela);
+    }
+
+    function pretrazi() {
+      let naziv = encodeURIComponent(document.getElementById('naziv').value);
+      let kategorija = encodeURIComponent(document.getElementById('kategorija').value);
+      let ajax = new XMLHttpRequest();
+
+      prikaziPoruku('Učitavanje...', 'poruka');
+
+      ajax.onreadystatechange = function () {
+        if (ajax.readyState != 4) return;
+
+        if (ajax.status == 200) {
+          let zapisi;
+          try {
+            zapisi = JSON.parse(ajax.responseText);
+          } catch (e) {
+            prikaziPoruku('Greška: neispravan odgovor servera.', 'greska');
+            return;
+          }
+
+          if (zapisi.length == 0) {
+            prikaziPoruku('Nema pronađenih rezultata.', 'poruka');
+          } else {
+            prikaziTabelu(zapisi);
+          }
+        } else if (ajax.status == 0) {
+          prikaziPoruku('Greška: server nije dostupan.', 'greska');
+        } else {
+          prikaziPoruku('Greška pri pretrazi (status ' + ajax.status + ').', 'greska');
+        }
+      };
+
+      ajax.open('GET', '/katalog?naziv=' + naziv + '&kategorija=' + kategorija, true);
+      ajax.send();
+    }
+
+    document.getElementById('pretraga').addEventListener('submit', function (event) {
+      // Sprječava slanje forme i ponovno učitavanje stranice
+      event.preventDefault();
+      pretrazi();
+    });
+  </script>
+</body>
+</html>

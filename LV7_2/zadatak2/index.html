@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Stanje sala</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .resurs {
+      display: inline-block;
+      width: 220px;
+      margin: 0 10px 10px 0;
+      padding: 10px;
+      border: 1px solid #888;
+      vertical-align: top;
+    }
+
+    .resurs h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .status.ucitavanje {
+      color: #a60;
+    }
+
+    .status.uspjeh {
+      color: #070;
+    }
+
+    .status.greska {
+      color: #c00;
+    }
+  </style>
+</head>
+<body>
+  <h1>Stanje sala</h1>
+
+  <div class="resurs" id="sala1">
+    <h2 class="naziv">Sala 1</h2>
+    <p class="status"></p>
+    <p class="podaci"></p>
+  </div>
+
+  <div class="resurs" id="sala2">
+    <h2 class="naziv">Sala 2</h2>
+    <p class="status"></p>
+    <p class="podaci"></p>
+  </div>
+
+  <p><button id="osvjezi">Osvježi</button></p>
+
+  <script>
+    let dugme = document.getElementById('osvjezi');
+
+    function postaviStatus(blok, tekst, vrsta) {
+      let status = blok.querySelector('.status');
+      status.textContent = tekst;
+      status.className = 'status ' + vrsta;
+    }
+
+    // Učitava jedan resurs i ažurira samo njegov blok na stranici.
+    // kadZavrsi se poziva kada zahtjev završi (uspješno ili s greškom).
+    function ucitajResurs(url, blokId, kadZavrsi) {
+      let blok = document.getElementById(blokId);
+      let ajax = new XMLHttpRequest();
+
+      postaviStatus(blok, 'Učitavanje...', 'ucitavanje');
+
+      ajax.onreadystatechange = function () {
+        if (ajax.readyState != 4) return;
+
+        if (ajax.status == 200) {
+          try {
+            let podaci = JSON.parse(ajax.responseText);
+            blok.querySelector('.naziv').textContent = podaci.naziv;
+            blok.querySelector('.podaci').textContent = 'Slobodnih mjesta: ' + podaci.slobodnaMjesta;
+            postaviStatus(blok, 'Podaci uspješno učitani.', 'uspjeh');
+          } catch (e) {
+            postaviStatus(blok, 'Greška: neispravan odgovor servera.', 'greska');
+          }
+        } else if (ajax.status == 0) {
+          postaviStatus(blok, 'Greška: server nije dostupan.', 'greska');
+        } else {
+          postaviStatus(blok, 'Greška pri učitavanju (status ' + ajax.status + ').', 'greska');
+        }
+
+        kadZavrsi();
+      };
+
+      ajax.open('GET', url, true);
+      ajax.send();
+    }
+
+    function osvjezi() {
+      let zavrseno = 0;
+
+      // Dugme je onemogućeno dok oba zahtjeva ne završe
+      dugme.disabled = true;
+
+      function zahtjevZavrsen() {
+        zavrseno++;
+        if (zavrseno == 2) {
+          dugme.disabled = false;
+        }
+      }
+
+      ucitajResurs('/sala1', 'sala1', zahtjevZavrsen);
+      ucitajResurs('/sala2', 'sala2', zahtjevZavrsen);
+    }
+
+    dugme.addEventListener('click', osvjezi);
+
+    // Podaci se učitaju i pri prvom otvaranju stranice
+    osvjezi();
+  </script>
+</body>
+</html>
