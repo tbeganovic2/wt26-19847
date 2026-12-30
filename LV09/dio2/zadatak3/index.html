@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Pregled evidencije</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #888; padding: 4px 10px; text-align: left; }
+    tfoot td { font-weight: bold; }
+    .greska { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Pregled evidencije po kategorijama</h1>
+
+  <p id="poruka"></p>
+  <table id="tabela" hidden>
+    <thead><tr><th>Kategorija</th><th>Broj stavki</th><th>Količina</th></tr></thead>
+    <tbody id="kategorije"></tbody>
+    <tfoot id="ukupno"></tfoot>
+  </table>
+
+  <script>
+    function dodajRed(dio, vrijednosti) {
+      let red = dio.insertRow();
+      for (let vrijednost of vrijednosti) {
+        red.insertCell().textContent = vrijednost;
+      }
+    }
+
+    let ajax = new XMLHttpRequest();
+    ajax.onreadystatechange = function () {
+      if (ajax.readyState != 4) return;
+
+      let poruka = document.getElementById('poruka');
+      let odgovor;
+      try {
+        odgovor = JSON.parse(ajax.responseText);
+      } catch (e) {
+        odgovor = { greska: 'Server nije dostupan ili je odgovor neispravan.' };
+      }
+
+      if (ajax.status != 200) {
+        poruka.textContent = odgovor.greska;
+        poruka.className = 'greska';
+        return;
+      }
+      if (odgovor.poruka) {
+        poruka.textContent = odgovor.poruka;
+        return;
+      }
+
+      for (let k of odgovor.kategorije) {
+        dodajRed(document.getElementById('kategorije'), [k.kategorija, k.brojStavki, k.kolicina]);
+      }
+      dodajRed(document.getElementById('ukupno'),
+        ['Ukupno', odgovor.ukupanBrojStavki, odgovor.ukupnaKolicina]);
+      document.getElementById('tabela').hidden = false;
+    };
+    ajax.open('GET', '/pregled', true);
+    ajax.send();
+  </script>
+</body>
+</html>

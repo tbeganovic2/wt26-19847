@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Javni pregled prijava</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    table { border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #888; padding: 4px 10px; text-align: left; }
+    .greska { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Javni pregled prijava</h1>
+
+  <form id="forma">
+    <label>Id prijave: <input type="text" id="idPrijave" size="5"></label>
+    <button type="submit">Prikaži</button>
+    <button type="button" id="sve">Prikaži sve</button>
+  </form>
+  <p id="poruka" class="greska"></p>
+
+  <table>
+    <thead><tr><th>Id</th><th>Naziv</th></tr></thead>
+    <tbody id="prijave"></tbody>
+  </table>
+
+  <script>
+    function ucitaj(url) {
+      let ajax = new XMLHttpRequest();
+      ajax.onreadystatechange = function () {
+        if (ajax.readyState != 4) return;
+
+        let odgovor;
+        try {
+          odgovor = JSON.parse(ajax.responseText);
+        } catch (e) {
+          odgovor = { greska: 'Server nije dostupan ili je odgovor neispravan.' };
+        }
+
+        let tabela = document.getElementById('prijave');
+        tabela.innerHTML = '';
+        document.getElementById('poruka').textContent = ajax.status == 200 ? '' : odgovor.greska;
+        if (ajax.status != 200) return;
+
+        // Ruta /prijave vraća niz, a /prijave/:id jedan objekat
+        for (let prijava of [].concat(odgovor)) {
+          let red = tabela.insertRow();
+          red.insertCell().textContent = prijava.id;
+          red.insertCell().textContent = prijava.naziv;
+        }
+      };
+      ajax.open('GET', url, true);
+      ajax.send();
+    }
+
+    document.getElementById('forma').addEventListener('submit', function (event) {
+      event.preventDefault();
+      let id = document.getElementById('idPrijave').value.trim();
+      ucitaj('/prijave/' + encodeURIComponent(id));
+    });
+
+    document.getElementById('sve').addEventListener('click', function () {
+      ucitaj('/prijave');
+    });
+
+    ucitaj('/prijave');
+  </script>
+</body>
+</html>

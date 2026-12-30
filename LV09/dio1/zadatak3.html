@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Zadatak 3 - Vremenske oznake</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .uspjeh { color: #080; }
+    .greska { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Zadatak 3 - Vremenske oznake</h1>
+
+  <form id="formaPocetak">
+    <label>Početak aktivnosti (HH:MM): <input type="text" id="pocetak" placeholder="08:30"></label>
+    <button type="submit">Provjeri</button>
+    <span id="porukaPocetak"></span>
+  </form>
+
+  <form id="formaRecenica">
+    <p>
+      <label>Rečenica: <input type="text" id="recenica" size="70" value="Predavanje je od 08:30 do 10:00 a vježbe počinju u 12:15"></label>
+      <button type="submit">Pronađi</button>
+    </p>
+  </form>
+
+  <h2>Pronađene vremenske oznake</h2>
+  <p id="porukaRecenica"></p>
+  <ul id="oznake"></ul>
+
+  <script src="zadatak3.js"></script>
+</body>
+</html>

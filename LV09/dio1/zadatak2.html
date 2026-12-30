@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Zadatak 2 - Maskiranje oznaka</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    textarea { width: 600px; max-width: 100%; }
+    pre { white-space: pre-wrap; border: 1px solid #888; padding: 8px; max-width: 600px; min-height: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Zadatak 2 - Maskiranje oznaka</h1>
+
+  <p><label for="biljeska">Bilješka:</label></p>
+  <textarea id="biljeska" rows="6">Paket [ABC-1234] je stigao, a [XYZ-9876] kasni.
+Oznake [abc-1234], [AB-1234] i [ABC-12345] nisu ispravne.</textarea>
+
+  <p>
+    <label><input type="radio" name="nacin" value="sve" checked> Maskiraj sve cifre</label>
+    <label><input type="radio" name="nacin" value="prveDvije"> Maskiraj samo prve dvije cifre</label>
+  </p>
+  <button type="button" id="maskiraj">Maskiraj</button>
+
+  <h2>Pronađene oznake</h2>
+  <p id="pronadjene"></p>
+
+  <h2>Maskirani tekst</h2>
+  <pre id="rezultat"></pre>
+
+  <script src="zadatak2.js"></script>
+</body>
+</html>

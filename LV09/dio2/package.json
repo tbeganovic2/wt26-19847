@@ -1,0 +1,17 @@
+{
+  "name": "lv09",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "zadatak1": "node zadatak1.js",
+    "zadatak2-pocetna": "node zadatak2_pocetna.js",
+    "zadatak2": "node zadatak2.js",
+    "zadatak3": "node zadatak3.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql": "^2.18.1"
+  }
+}
