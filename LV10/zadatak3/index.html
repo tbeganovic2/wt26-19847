@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Stanje opreme</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #888; padding: 4px 10px; text-align: left; }
+    button { margin-right: 5px; }
+    .uspjeh { color: #080; }
+    .greska { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Stanje opreme</h1>
+  <p>Zabranjena promjena: naServisu → zauzeta (oprema prvo mora postati dostupna).</p>
+
+  <table>
+    <thead><tr><th>Id</th><th>Naziv</th><th>Stanje</th><th>Promijeni u</th></tr></thead>
+    <tbody id="oprema"></tbody>
+  </table>
+  <p id="poruka"></p>
+
+  <script>
+    const STANJA = ['dostupna', 'zauzeta', 'naServisu'];
+
+    function posaljiZahtjev(metoda, url, podaci, fnCallback) {
+      let ajax = new XMLHttpRequest();
+      ajax.onreadystatechange = function () {
+        if (ajax.readyState != 4) return;
+        let odgovor;
+        try {
+          odgovor = JSON.parse(ajax.responseText);
+        } catch (e) {
+          odgovor = { greska: 'Server nije dostupan ili je odgovor neispravan.' };
+        }
+        fnCallback(ajax.status, odgovor);
+      };
+      ajax.open(metoda, url, true);
+      ajax.setRequestHeader('Content-Type', 'application/json');
+      ajax.send(podaci === null ? null : JSON.stringify(podaci));
+    }
+
+    function prikaziPoruku(tekst, klasa) {
+      let poruka = document.getElementById('poruka');
+      poruka.textContent = tekst;
+      poruka.className = klasa;
+    }
+
+    function promijeniStanje(id, stanje) {
+      posaljiZahtjev('PUT', '/oprema/' + id + '/stanje', { stanje: stanje }, function (status, odgovor) {
+        if (status == 200) {
+          prikaziPoruku(odgovor.poruka, 'uspjeh');
+          ucitajOpremu();
+        } else {
+          prikaziPoruku(odgovor.greska, 'greska');
+        }
+      });
+    }
+
+    function ucitajOpremu() {
+      posaljiZahtjev('GET', '/oprema', null, function (status, odgovor) {
+        if (status != 200) {
+          prikaziPoruku(odgovor.greska, 'greska');
+          return;
+        }
+        let tabela = document.getElementById('oprema');
+        tabela.innerHTML = '';
+        for (let stavka of odgovor) {
+          let red = tabela.insertRow();
+          for (let vrijednost of [stavka.id, stavka.naziv, stavka.stanje]) {
+            red.insertCell().textContent = vrijednost;
+          }
+
+          // Zabranjenu promjenu odbija server, pa je i njeno dugme dostupno
+          let celija = red.insertCell();
+          for (let stanje of STANJA) {
+            if (stanje === stavka.stanje) continue;
+            let dugme = document.createElement('button');
+            dugme.type = 'button';
+            dugme.textContent = stanje;
+            dugme.addEventListener('click', function () {
+              promijeniStanje(stavka.id, stanje);
+            });
+            celija.appendChild(dugme);
+          }
+        }
+      });
+    }
+
+    ucitajOpremu();
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Izdavanje artikala</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    table { border-collapse: collapse; margin-bottom: 15px; }
+    th, td { border: 1px solid #888; padding: 4px 10px; text-align: left; }
+    .uspjeh { color: #080; }
+    .greska { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Izdavanje artikala</h1>
+
+  <table>
+    <thead><tr><th>Id</th><th>Naziv</th><th>Količina</th></tr></thead>
+    <tbody id="artikli"></tbody>
+  </table>
+
+  <form id="forma">
+    <label>Id artikla: <input type="text" id="idArtikla" size="5"></label>
+    <label>Količina: <input type="text" id="kolicina" size="5"></label>
+    <button type="submit">Izdaj</button>
+    <button type="button" id="provjeri">Provjeri stanje</button>
+  </form>
+  <p id="poruka"></p>
+
+  <script>
+    function posaljiZahtjev(metoda, url, podaci, fnCallback) {
+      let ajax = new XMLHttpRequest();
+      ajax.onreadystatechange = function () {
+        if (ajax.readyState != 4) return;
+        let odgovor;
+        try {
+          odgovor = JSON.parse(ajax.responseText);
+        } catch (e) {
+          odgovor = { greska: 'Server nije dostupan ili je odgovor neispravan.' };
+        }
+        fnCallback(ajax.status, odgovor);
+      };
+      ajax.open(metoda, url, true);
+      ajax.setRequestHeader('Content-Type', 'application/json');
+      ajax.send(podaci === null ? null : JSON.stringify(podaci));
+    }
+
+    function prikaziPoruku(tekst, klasa) {
+      let poruka = document.getElementById('poruka');
+      poruka.textContent = tekst;
+      poruka.className = klasa;
+    }
+
+    function ucitajArtikle() {
+      posaljiZahtjev('GET', '/artikli', null, function (status, odgovor) {
+        if (status != 200) {
+          prikaziPoruku(odgovor.greska, 'greska');
+          return;
+        }
+        let tabela = document.getElementById('artikli');
+        tabela.innerHTML = '';
+        for (let artikal of odgovor) {
+          let red = tabela.insertRow();
+          for (let vrijednost of [artikal.id, artikal.naziv, artikal.kolicina]) {
+            red.insertCell().textContent = vrijednost;
+          }
+        }
+      });
+    }
+
+    document.getElementById('forma').addEventListener('submit', function (event) {
+      event.preventDefault();
+      let podaci = {
+        id: document.getElementById('idArtikla').value.trim(),
+        kolicina: document.getElementById('kolicina').value.trim()
+      };
+      posaljiZahtjev('POST', '/izdaj', podaci, function (status, odgovor) {
+        if (status == 200) {
+          prikaziPoruku(odgovor.poruka, 'uspjeh');
+          ucitajArtikle();
+        } else {
+          prikaziPoruku(odgovor.greska, 'greska');
+        }
+      });
+    });
+
+    document.getElementById('provjeri').addEventListener('click', function () {
+      let id = document.getElementById('idArtikla').value.trim();
+      if (id === '') {
+        prikaziPoruku('Unesite id artikla.', 'greska');
+        return;
+      }
+      posaljiZahtjev('GET', '/artikli/' + encodeURIComponent(id), null, function (status, odgovor) {
+        if (status == 200) {
+          prikaziPoruku(odgovor.naziv + ': na zalihama ' + odgovor.kolicina, 'uspjeh');
+        } else {
+          prikaziPoruku(odgovor.greska, 'greska');
+        }
+      });
+    });
+
+    ucitajArtikle();
+  </script>
+</body>
+</html>
